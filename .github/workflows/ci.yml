@@ -1,0 +1,47 @@
+name: .NET CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore
+        run: dotnet restore src/ConsoleApp1.csproj
+      - name: Build
+        run: dotnet build src/ConsoleApp1.csproj --configuration Release --no-restore
+      - name: Build Docker image
+        run: docker build --tag student-exam-qualification-calculator:test .
+      - name: Run container smoke test
+        shell: bash
+        run: |
+          output="$(printf '60\n60\n60\n60\n' | docker run --rm -i student-exam-qualification-calculator:test)"
+          echo "$output"
+          grep -F "Final Mark: 60.00%" <<< "$output"
+          grep -F "Student QUALIFIES to write the exam." <<< "$output"
+      - name: Run qualification smoke test
+        shell: bash
+        run: |
+          output="$(printf '60\n60\n60\n60\n' | dotnet run --project src/ConsoleApp1.csproj --configuration Release --no-build)"
+          echo "$output"
+          grep -F "Final Mark: 60.00%" <<< "$output"
+          grep -F "Student QUALIFIES to write the exam." <<< "$output"
+      - name: Verify failing qualification case
+        shell: bash
+        run: |
+          output="$(printf '40\n40\n40\n40\n' | dotnet run --project src/ConsoleApp1.csproj --configuration Release --no-build)"
+          echo "$output"
+          grep -F "Final Mark: 40.00%" <<< "$output"
+          grep -F "Student DOES NOT QUALIFY to write the exam." <<< "$output"
