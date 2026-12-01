@@ -1,86 +1,55 @@
-# CNA271 – Student Exam Qualification Calculator
+# CNA271 — Student Exam Qualification Calculator
 
-**Belgium Campus | 
-Cloud Native Programming 271 |**
----
+A .NET 10 console application that calculates a student's weighted semester mark and determines whether the student meets the 50% exam-entry threshold.
 
-## Quick Start
+## Assessment weighting
 
-1. Open this repository on the presentation machine.
-2. Navigate to `docs/presentation/`.
-3. Follow the numbered Markdown files in order.
-4. For the live demo, open a terminal and run:
+| Component | Weight |
+|---|---:|
+| Test 1 | 30% |
+| Test 2 | 50% |
+| Assignment 1 | 10% |
+| Project | 10% |
+| **Total** | **100%** |
 
-```bash
-docker pull reneumbra/student-exam-app:latest
-docker run -it --rm reneumbra/student-exam-app:latest
-```
+`Final mark = (Test 1 × 0.30) + (Test 2 × 0.50) + (Assignment 1 × 0.10) + (Project × 0.10)`
 
----
+Each input must be a number from 0 to 100 inclusive. Invalid input is rejected and requested again. A result of 50.00% or higher qualifies.
 
-## Repository Structure
+## Run locally
 
-```
-├── README.md                          ← You are here
-├── docs/
-│   ├── presentation/                  
-│   ├── architecture/                  
-│   └── research/                      
-├── src/                              
-├── Dockerfile
-└── LICENSE
-```
-
----
-
-## Group Presentation Roles
-
-| Member | Primary Sections |
-|--------|------------------|
-| Member 1 | Agenda, Docker Hub, Closing |
-| René van der Walt 604356 | Monolithic vs Microservices, Cloud Native Concepts |
-| Member 3 | Application Logic, Conclusion |
-| Mongezi Mahlangu 605039 | Dockerfile Deep Dive, Live Demo support |
-
-All members participate in the live demonstration.
-
----
-
-## Project Summary
-
-A simple C# console application that calculates a student’s weighted final mark and decides whether they qualify to write the exam (minimum 50%).
-
-**Weighting**
-- Test 1 → 30%
-- Test 2 → 50%
-- Assignment 1 → 10%
-- Project → 10%
-
-The application is fully containerized and published on Docker Hub so anyone can run it with a single command.
-
----
-
-## How to Run the Application
-
-### Using Docker 
+Install the .NET 10 SDK, then:
 
 ```bash
-docker pull reneumbra/student-exam-app:latest
-docker run -it --rm reneumbra/student-exam-app:latest
+dotnet run --project src/ConsoleApp1.csproj
 ```
 
-### Locally with .NET 10
+## Run with Docker
+
+Build the image from the repository root:
 
 ```bash
-cd src
-dotnet restore
-dotnet run
+docker build -t student-exam-qualification-calculator .
+docker run --rm -i student-exam-qualification-calculator
 ```
 
----
+Non-interactive smoke test:
 
-## Presentation Package Contents
+```bash
+printf '60\n60\n60\n60\n' | docker run --rm -i student-exam-qualification-calculator
+```
 
-Everything in the `docs/` folder is designed so the entire presentation can be delivered directly from this GitHub repository. No PowerPoint required.
+## Automated validation
 
-Open the files in order and follow the speaker notes.
+GitHub Actions builds the .NET project and checks both qualifying and non-qualifying CLI outcomes on pushes and pull requests to `main`.
+
+## Project structure
+
+- `src/ConsoleApp1.csproj` — .NET 10 console project
+- `src/Program.cs` — input validation, weighted calculation and qualification decision
+- `Dockerfile` — multi-stage container build
+- `docs/` — architecture, research and presentation materials
+
+## Academic note
+
+Confirm the weighting and qualification threshold against the current module brief before using the result for an official academic decision.
