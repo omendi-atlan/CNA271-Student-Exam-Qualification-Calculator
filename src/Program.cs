@@ -36,6 +36,8 @@ namespace StudentQualification
             {
                 Console.Write(prompt);
                 string? input = Console.ReadLine();
+                if (input == null)
+                    throw new EndOfStreamException("Input ended before all four marks were supplied.");
                 if (TryParseMark(input, out decimal mark)) return mark;
                 Console.WriteLine("Invalid mark. Enter a number from 0 to 100.");
             }
